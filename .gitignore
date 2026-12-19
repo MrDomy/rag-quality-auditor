@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/artifacts/M3/SGR/main.py
+/artifacts/M3/SGR/sgr_gpt-6-luna.csv
+/artifacts/M3/SGR/sgr_gpt-6-luna_explicit_output_format.csv
+/artifacts/M3/SGR/sgr_gpt-6-luna_final.csv
