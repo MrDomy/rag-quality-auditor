@@ -4,13 +4,13 @@ import csv
 from collections import defaultdict
 from statistics import mean
 
-from corpus import load_corpus
-from evaluate import DATA, ROOT, RUNS, query_metrics, read_jsonl, read_labels
+from corpus import SNAPSHOT, read_jsonl, snapshot_chunks
+from evaluate import DATA, ROOT, RUNS, query_metrics, read_labels
 from retriever import Retriever
 
 
 def main():
-    docs = read_jsonl(DATA / "corpus.jsonl", "doc_id")
+    docs = read_jsonl(SNAPSHOT, "doc_id")
     queries = read_jsonl(DATA / "queries.jsonl", "query_id")
     labels = read_labels(queries, docs)
     original = {(d["title"], d["number"]): did for did, d in docs.items()}
@@ -25,7 +25,7 @@ def main():
 
     rows = []
     for size, overlap in [(150, 30), (100, 30), (200, 30), (150, 10), (150, 50)]:
-        chunks = load_corpus(ROOT / "data", size, overlap)
+        chunks = snapshot_chunks(docs, size, overlap)
         if (size, overlap) == (150, 30):
             for c in chunks:
                 if docs[original[c.title, c.number]]["text"] != c.text:

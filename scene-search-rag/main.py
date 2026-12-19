@@ -7,7 +7,7 @@ from pathlib import Path
 
 import openai
 
-from corpus import load_corpus
+from corpus import SNAPSHOT, load_corpus, read_jsonl, snapshot_chunks
 from generator import generate_answer
 from retriever import METHODS, RRF_DEPTH, Reranker, Retriever
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent
 def main() -> int:
     parser = argparse.ArgumentParser(description="Поиск сцен в литературе")
     parser.add_argument("question", help="Описание сцены или вопрос о произведении")
-    parser.add_argument("--data", type=Path, default=ROOT / "data", help="Папка с TXT")
+    parser.add_argument("--data", type=Path, help="Папка с TXT для поиска по своей библиотеке")
     parser.add_argument("--method", choices=METHODS, default="hybrid", help="Метод поиска (по умолчанию hybrid)")
     parser.add_argument("--rerank", type=int, metavar="N", help="Переоценить N кандидатов и оставить до пяти")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env", help="Настройки генератора")
@@ -34,7 +34,12 @@ def main() -> int:
         parser.error(f"Файл {args.output} уже существует. Укажите новое имя.")
 
     try:
-        corpus = load_corpus(args.data)
+        if args.data is not None:
+            corpus = load_corpus(args.data)
+        elif any((ROOT / "data").glob("*.txt")):
+            corpus = load_corpus(ROOT / "data")
+        else:
+            corpus = snapshot_chunks(read_jsonl(SNAPSHOT, "doc_id"))
         retriever = Retriever(corpus, ROOT / ".cache", args.method)
         hits = retriever.search(question, args.rerank or 5)
         if not hits:

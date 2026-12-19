@@ -6,8 +6,8 @@ import hashlib
 import json
 from collections import defaultdict
 
-from corpus import Chunk, load_corpus
-from evaluate import DATA, K, ROOT, RUNS, query_metrics, read_jsonl, read_labels, summarize
+from corpus import SNAPSHOT, Chunk, read_jsonl, snapshot_chunks
+from evaluate import DATA, K, ROOT, RUNS, query_metrics, read_labels, summarize
 from retriever import MODEL_NAME, RERANKER, RRF_CONSTANT, RRF_DEPTH, Reranker, Retriever, fuse
 
 POOL = DATA / "qrels" / "test_comparison.tsv"
@@ -15,25 +15,8 @@ N = 20
 OUTPUT = RUNS / "comparison.tsv"
 
 
-def demo():
-    folder = ROOT / "demo"
-    chunks = load_corpus(folder)
-    retriever = Retriever(chunks, ROOT / ".cache", "lexical")
-    metrics = []
-    with (folder / "queries.tsv").open(encoding="utf-8", newline="") as file:
-        for row in csv.DictReader(file, delimiter="\t"):
-            target = int(row["chunk"])
-            if not 1 <= target <= len(chunks):
-                raise ValueError(f"Нет фрагмента {target} в демонстрационном рассказе.")
-            hits = retriever.search(row["question"], k=K)
-            ranking = [hit.chunk.number for hit in hits]
-            print(f"{row['question']}\nЭталон: {target}. Выдача: {ranking}")
-            metrics.append({"unjudged": 0, **query_metrics(ranking, {target: 1})})
-    print(json.dumps(summarize({"scene": metrics}), indent=2))
-
-
 def search(queries, docs):
-    chunks = load_corpus(ROOT / "data")
+    chunks = snapshot_chunks(docs)
     ids = {Chunk(d["title"], d["number"], d["text"]): i for i, d in docs.items()}
     if any(chunk not in ids for chunk in chunks):
         raise ValueError("Библиотека отличается от корпуса, по которому делали разметку.")
@@ -58,7 +41,7 @@ def search(queries, docs):
         writer.writerows(rows)
 
 
-def score(queries, doc_ids, corpus_hash):
+def score(queries, doc_ids):
     labels = read_labels(queries, doc_ids, POOL)
     rankings = defaultdict(lambda: defaultdict(list))
     with OUTPUT.open(encoding="utf-8") as file:
@@ -71,8 +54,8 @@ def score(queries, doc_ids, corpus_hash):
 
     if set(rankings) != {"semantic", "lexical", "hybrid", "hybrid_rerank"}:
         raise ValueError("Для сравнения нужны результаты четырёх методов поиска.")
-    hashes = {"corpus.jsonl": corpus_hash}
-    for path in (DATA / "queries.jsonl", POOL, OUTPUT):
+    hashes = {}
+    for path in (SNAPSHOT, DATA / "queries.jsonl", POOL, OUTPUT):
         hashes[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
     report = {
         "semantic": MODEL_NAME, "reranker": RERANKER, "rerank_candidates": N,
@@ -100,26 +83,13 @@ def score(queries, doc_ids, corpus_hash):
 
 def main():
     parser = argparse.ArgumentParser()
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--demo", action="store_true", help="Проверить BM25 на демонстрационном рассказе")
-    mode.add_argument("--rescore", action="store_true", help="Прочитать готовую выдачу")
+    parser.add_argument("--rescore", action="store_true", help="Прочитать готовую выдачу")
     args = parser.parse_args()
-    if args.demo:
-        demo()
-        return
-
     queries = read_jsonl(DATA / "queries.jsonl", "query_id")
-    if args.rescore:
-        index = json.loads((DATA / "corpus_ids.json").read_text(encoding="utf-8"))
-        score(queries, set(index["doc_ids"]), index["corpus_sha256"])
-        return
-
-    corpus = DATA / "corpus.jsonl"
-    if not corpus.exists() or not (ROOT / "data").is_dir():
-        parser.error("Для полного поиска нужны data/ и benchmark/corpus.jsonl. Доступны --demo и --rescore.")
-    docs = read_jsonl(corpus, "doc_id")
-    search(queries, docs)
-    score(queries, set(docs), hashlib.sha256(corpus.read_bytes()).hexdigest())
+    docs = read_jsonl(SNAPSHOT, "doc_id")
+    if not args.rescore:
+        search(queries, docs)
+    score(queries, set(docs))
 
 
 if __name__ == "__main__":

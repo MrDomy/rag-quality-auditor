@@ -7,23 +7,13 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-from corpus import Chunk
+from corpus import Chunk, read_jsonl
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "benchmark"
 RUNS = DATA / "runs"
 QRELS = DATA / "qrels" / "test_pooled.tsv"
 K = 5
-
-
-def read_jsonl(path, key):
-    rows = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        row = json.loads(line)
-        if row[key] in rows:
-            raise ValueError(f"Повтор идентификатора {row[key]} в {path}")
-        rows[row[key]] = row
-    return rows
 
 
 def read_labels(queries, docs, path=QRELS):

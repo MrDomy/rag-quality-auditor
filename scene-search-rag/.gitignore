@@ -4,7 +4,6 @@ __pycache__/
 .cache/
 data/*.txt
 results/
-benchmark/corpus.jsonl
 benchmark/qrels/test.tsv
 benchmark/runs/v1_semantic.tsv
 benchmark/runs/metrics.json
