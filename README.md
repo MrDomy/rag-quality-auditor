@@ -31,18 +31,20 @@ python -m pip install -r requirements.txt
 
 ## Проверка поиска
 
-Для проверки поиска в репозитории есть небольшой демонстрационный рассказ и [шесть размеченных запросов](scene-search-rag/demo/queries.tsv). Из корня репозитория установите зависимости поиска и перейдите в его папку.
+Для проверки поиска используются рассказ А. П. Чехова «Летающие острова» и [шесть запросов с номерами нужных фрагментов](scene-search-rag/demo/queries.tsv). Текст взят из [Викитеки](https://ru.wikisource.org/w/index.php?oldid=5796582). В TXT сохранены шесть глав и заключение, убраны сноски и навигация сайта.
+
+Из корня репозитория установите зависимости поиска и перейдите в его папку.
 
 ```bash
 python -m pip install -r scene-search-rag/requirements.txt
 cd scene-search-rag
-python main.py "Что лежало в приёмнике вместо батареек?" --method lexical --data demo --search-only
+python main.py "Сколько аэростатов подняли в воздух герметичный куб с путешественниками?" --method lexical --data demo --search-only
 python compare.py --demo
 python compare.py --rescore
 cd ..
 ```
 
-Первый запрос находит во втором фрагменте рассказа «Смена на маяке» два леденца. `python compare.py --demo` запускает BM25 и считает метрики на этом примере. В консоли для каждого запроса видны номер эталонного фрагмента и порядок выдачи.
+В девятом фрагменте рассказа говорится о 18 аэростатах. Команда `python compare.py --demo` запускает BM25 на всех шести запросах и считает метрики. В консоли для каждого запроса видны номер эталонного фрагмента и порядок выдачи.
 
 `python compare.py --rescore` пересчитывает метрики четырёх методов по сохранённой [выдаче на 85 запросах](scene-search-rag/benchmark/runs/comparison.tsv). Скрипт сверяет идентификаторы с [разметкой](scene-search-rag/benchmark/qrels/test_comparison.tsv) и записывает [отчёт по двум сценариям](scene-search-rag/benchmark/runs/comparison.json). В `corpus_ids.json` хранятся идентификаторы и контрольная сумма исходного снимка. При пересчёте скрипт берёт эту сумму из файла.
 
@@ -72,13 +74,13 @@ uvicorn main:app --reload
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
-python scene-search-rag/main.py "Что лежало в приёмнике вместо батареек?" --method lexical --data scene-search-rag/demo --env-file .env --output scene-search-rag/results/example.json
+python scene-search-rag/main.py "Сколько аэростатов подняли в воздух герметичный куб с путешественниками?" --method lexical --data scene-search-rag/demo --env-file .env --output scene-search-rag/results/example.json
 Invoke-RestMethod -Uri 'http://127.0.0.1:8000/evaluate' -Method Post -ContentType 'application/json; charset=utf-8' -InFile 'scene-search-rag/results/example.json'
 ```
 
 Первая команда Python сохраняет вопрос, найденные фрагменты и ответ модели. При повторном запуске укажите новое имя файла в обеих командах. Отправляйте файл после успешной генерации. При HTTP 429 остановите прогон.
 
-Если отрывок про леденцы попал в выдачу, а модель ответила «монеты», ошибку допустил генератор. Если поиск пропустил этот отрывок, аудитор может указать на недостаток контекста. Сравнение с разметкой позволяет проверить, какой именно фрагмент пропустил поиск.
+Если отрывок про 18 аэростатов попал в выдачу, а модель ответила «восемь», ошибка возникла при генерации. Если поиск пропустил этот отрывок, аудитор может указать на недостаток контекста. Сравнение с разметкой позволяет проверить, какой именно фрагмент пропустил поиск.
 
 ## Использование
 
