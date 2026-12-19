@@ -1,0 +1,80 @@
+{
+  "semantic": "intfloat/multilingual-e5-small",
+  "reranker": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "rerank_candidates": 20,
+  "rrf_constant": 60,
+  "rrf_depth": 100,
+  "k": 5,
+  "sha256": {
+    "corpus.jsonl": "9bad74ddd60e3389369369f3f0d8ca42353170105bc4ec104f350f8524a0f765",
+    "queries.jsonl": "8ef3cf4c557cc4fb56f414ab8e802f1c27781feec29c17cb5d0347430079b7e2",
+    "test_comparison.tsv": "aea503aea43f4b572bcc22d37590748b2db30c35df167098e363556f6f5776f1",
+    "comparison.tsv": "736b92ef9dedb741c9faf40bace906884d71e7ea22a0974894eab60b1003693f"
+  },
+  "methods": {
+    "semantic": {
+      "scene": {
+        "queries": 75,
+        "unjudged": 311,
+        "Precision@5": 0.16,
+        "Recall@5": 0.7777777777777778,
+        "MRR@5": 0.6324444444444445
+      },
+      "recommendation": {
+        "queries": 10,
+        "unjudged": 0,
+        "Precision@5": 0.12,
+        "Recall@5": 0.11416666666666667,
+        "MRR@5": 0.24
+      }
+    },
+    "lexical": {
+      "scene": {
+        "queries": 75,
+        "unjudged": 304,
+        "Precision@5": 0.17866666666666667,
+        "Recall@5": 0.8577777777777778,
+        "MRR@5": 0.7826666666666666
+      },
+      "recommendation": {
+        "queries": 10,
+        "unjudged": 0,
+        "Precision@5": 0.1,
+        "Recall@5": 0.15,
+        "MRR@5": 0.325
+      }
+    },
+    "hybrid": {
+      "scene": {
+        "queries": 75,
+        "unjudged": 302,
+        "Precision@5": 0.184,
+        "Recall@5": 0.8844444444444445,
+        "MRR@5": 0.8155555555555556
+      },
+      "recommendation": {
+        "queries": 10,
+        "unjudged": 0,
+        "Precision@5": 0.22,
+        "Recall@5": 0.29083333333333333,
+        "MRR@5": 0.4866666666666667
+      }
+    },
+    "hybrid_rerank": {
+      "scene": {
+        "queries": 75,
+        "unjudged": 300,
+        "Precision@5": 0.18933333333333335,
+        "Recall@5": 0.9022222222222223,
+        "MRR@5": 0.8488888888888889
+      },
+      "recommendation": {
+        "queries": 10,
+        "unjudged": 0,
+        "Precision@5": 0.2,
+        "Recall@5": 0.2708333333333333,
+        "MRR@5": 0.5833333333333334
+      }
+    }
+  }
+}
