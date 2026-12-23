@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-23T23:01:57.650421+00:00",
+  "command": [
+    "python",
+    "-m",
+    "eval.run_mini",
+    "--live"
+  ],
+  "model": "gpt-6-luna",
+  "temperature": 0,
+  "rag_temperature": 0.2,
+  "openai": "3.3.1",
+  "pydantic": "2.11.4",
+  "python": "3.13.2",
+  "task": "Разбери два кейса сохранённого RAG-прогона. Укажи, где возникает проблема, если она есть. Прочитай кейсы и при необходимости сверь их с документами. Для этого прогона предоставлен полный действующий корпус. Укажи stage, проверенные факты с источниками и ограничения в not_checked. Не обобщай по одному кейсу. Оставь шаг на save_report. Независимые вызовы можно объединять. Лимит модели: 6 шагов.",
+  "system_hash": "962d28510ace631ed5cbc67fddac1e48016a1e0f9af4c6f982debddfdbf51347",
+  "code": {
+    "agent/loop.py": "89c257f418fbc6caf55c5d3703c9e3bf5697dbbed158e410ed6fb3a2248b236c",
+    "agent/tools.py": "71c88231bc81906cc76f530d01165e8bd9e7a3d73be04bd67e21156a8cb0ec99",
+    "agent/data.py": "7ec897f19997c9e1082410802c2ad15a60042dba12d958949adc25a0c649c36e",
+    "lab/rag.py": "3dec03258151cc5a3588246171f3340981d6947c40ad708be12703b723ea4a51",
+    "lab/pickup.py": "d0b517897ac01c797749774c0b10ecc728051df07219132b00bc348f2ce5b2a9",
+    "lab/cafe.py": "18023751d991b1df17c070ccfd2a0a73fa63a96002c2bfe4be7be0838874ea29",
+    "lab/museum.py": "ac5d307a6853de21aeb4a512094b714f4d084a7636d2e26698f8b64aa7bd5291",
+    "eval/run_mini.py": "48e698cb636350b9b2263771da740b8509b35bbf13fdcff30f2c728082ec39ed",
+    "eval/mini_dataset.py": "1b475fc1251c1bb76b7d00b6e1909eafb6804291c5d544ae38ad8e8867949483"
+  },
+  "dataset_hash": "3344732ad8c53c174efc9aa83d7a7245de0372d96b6ea2bded3b806bb704a0e7",
+  "audit_mode": "replay",
+  "seed": 42,
+  "jobs": [
+    [
+      "museum_control",
+      2
+    ],
+    [
+      "museum_control",
+      1
+    ],
+    [
+      "pickup_defect",
+      2
+    ],
+    [
+      "cafe_defect",
+      1
+    ],
+    [
+      "pickup_defect",
+      3
+    ],
+    [
+      "cafe_control",
+      2
+    ],
+    [
+      "museum_defect",
+      2
+    ],
+    [
+      "cafe_control",
+      1
+    ],
+    [
+      "cafe_defect",
+      2
+    ],
+    [
+      "museum_defect",
+      1
+    ],
+    [
+      "pickup_control",
+      2
+    ],
+    [
+      "cafe_defect",
+      3
+    ],
+    [
+      "pickup_control",
+      3
+    ],
+    [
+      "museum_control",
+      3
+    ],
+    [
+      "museum_defect",
+      3
+    ],
+    [
+      "cafe_control",
+      3
+    ],
+    [
+      "pickup_control",
+      1
+    ],
+    [
+      "pickup_defect",
+      1
+    ]
+  ],
+  "request_limit": 110,
+  "steps_limit": 6
+}

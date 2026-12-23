@@ -1,0 +1,12 @@
+{"step": 1, "audits": 0, "tokens": 1433}
+{"step": 1, "audits": 0, "tool": "query_results", "args": {"status": null, "metric": null, "max_score": null, "limit": 2, "offset": 0}, "result": {"total": 2, "rated": 2, "statuses": {"ok": 2}, "means": {"faithfulness": 3, "answer_relevance": 5, "context_relevance": 5}, "cases": [{"case_id": "a", "status": "ok", "scores": {"faithfulness": 5, "answer_relevance": 5, "context_relevance": 5}}, {"case_id": "b", "status": "ok", "scores": {"faithfulness": 1, "answer_relevance": 5, "context_relevance": 5}}]}, "seconds": 0.0}
+{"step": 2, "audits": 0, "tokens": 1582}
+{"step": 2, "audits": 0, "tool": "get_case", "args": {"case_id": "a"}, "result": {"faithfulness": 5, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.0}
+{"step": 3, "audits": 0, "tokens": 5491}
+{"step": 3, "audits": 0, "tool": "get_case", "args": {"case_id": "b"}, "result": {"faithfulness": 1, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.0}
+{"step": 4, "audits": 0, "tokens": 15100}
+{"step": 4, "audits": 0, "tool": "search_documents", "args": {"limit": 5}, "result": [{"doc_id": "corpus.txt", "start": 0}], "seconds": 0.0}
+{"step": 5, "audits": 0, "tokens": 6158}
+{"step": 5, "audits": 0, "tool": "read_document", "args": {"doc_id": "corpus.txt", "start": 0, "end": 222}, "result": {"start": 0, "end": 222}, "seconds": 0.0}
+{"step": 6, "audits": 0, "tokens": 17047}
+{"step": 6, "audits": 0, "tool": "save_report", "args": {}, "result": {"report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\cafe_defect\\3\\report.json"}, "seconds": 0.001}

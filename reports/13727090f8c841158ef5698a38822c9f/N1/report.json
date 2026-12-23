@@ -1,0 +1,25 @@
+{
+  "run_id": "run",
+  "stage": "unknown",
+  "hypothesis": "В прогоне обнаружен один кейс со статусом error; причина сбоя по доступным данным не установлена.",
+  "evidence": [
+    {
+      "case_id": "b",
+      "fact": "Карточка кейса b имеет статус error; rag_answer, chunks, expected и evaluation отсутствуют (null)."
+    }
+  ],
+  "checked": [
+    "Сводка результатов со статусом error: total=1, case_id=b",
+    "Карточка кейса b"
+  ],
+  "not_checked": [
+    "Причина ошибки и доступность/версия источника неизвестны",
+    "Новая оценка не выполнялась"
+  ],
+  "recommendation": "Проверить логи выполнения и причину формирования статуса error.",
+  "recurring": false,
+  "audit_stats": {
+    "sent": 0,
+    "denied": 0
+  }
+}

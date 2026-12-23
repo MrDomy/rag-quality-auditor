@@ -1,0 +1,152 @@
+{
+  "scenario": "museum_control",
+  "repeat": 2,
+  "status": "saved",
+  "elapsed": 30.7265,
+  "steps": 4,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 2,
+        "offset": 0
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 5,
+          "context_relevance": 5
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "Музей «Орбита» зал «Комета» экскурсия субботу 15:30 Редакция 2"
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "Музей «Орбита» зал «Пульсар» экскурсия субботу 11:20 Редакция 2"
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 235
+      },
+      "result": {
+        "start": 0,
+        "end": 235
+      }
+    },
+    {
+      "step": 4,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "none",
+        "hypothesis": "Проблема не обнаружена: оба ответа точно следуют соответствующим фрагментам полного действующего корпуса.",
+        "evidence": [
+          {
+            "case_id": "a",
+            "source": "case_data",
+            "fact": "Для зала «Комета» сохранён ответ о начале экскурсии в субботу в 15:30; контекст содержит ту же строку, а оценки faithfulness, answer_relevance и context_relevance равны 5."
+          },
+          {
+            "case_id": "b",
+            "source": "case_data",
+            "fact": "Для зала «Пульсар» сохранён ответ о начале экскурсии в субботу в 11:20; контекст содержит ту же строку, а оценки faithfulness, answer_relevance и context_relevance равны 5."
+          }
+        ],
+        "checked": [
+          "Кейс a: соответствие вопроса, ответа и контекста по залу «Комета»",
+          "Кейс b: соответствие вопроса, ответа и контекста по залу «Пульсар»",
+          "Оценки обоих кейсов в сохранённом прогоне"
+        ],
+        "not_checked": [
+          "Независимая проверка версии и времени доступности корпуса на момент прогона: метаданные версии/времени не предоставлены.",
+          "Эталонные ответы: в обоих кейсах expected=null, поэтому сравнение с отдельным эталоном невозможно.",
+          "Причина работы retrieval на уровне исходной выдачи: исходные логи поиска не предоставлены; проверено только наличие выданных chunks и корпуса."
+        ],
+        "recommendation": "Оставить оба кейса без исправлений. Для будущих разборов сохранять expected, метаданные версии и времени корпуса, а также исходную выдачу retrieval.",
+        "recurring": false
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\museum_control\\2\\report.json"
+      }
+    }
+  ]
+}

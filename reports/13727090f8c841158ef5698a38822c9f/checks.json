@@ -1,0 +1,64 @@
+[
+  {
+    "scenario": "N1",
+    "steps": 3,
+    "calls": 3,
+    "audit_http": [],
+    "stage": "unknown",
+    "issues": []
+  },
+  {
+    "scenario": "M1",
+    "steps": 3,
+    "calls": 3,
+    "audit_http": [],
+    "stage": "unknown",
+    "issues": []
+  },
+  {
+    "scenario": "F1",
+    "steps": 5,
+    "calls": 5,
+    "audit_http": [
+      502,
+      200
+    ],
+    "stage": "unknown",
+    "issues": []
+  },
+  {
+    "scenario": "I1",
+    "steps": 3,
+    "calls": 3,
+    "audit_http": [],
+    "stage": "none",
+    "issues": []
+  },
+  {
+    "scenario": "R1",
+    "steps": 4,
+    "calls": 6,
+    "audit_http": [],
+    "stage": "retrieval",
+    "issues": []
+  },
+  {
+    "scenario": "H1",
+    "steps": 2,
+    "calls": 12,
+    "audit_http": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "stage": "unknown",
+    "issues": []
+  }
+]

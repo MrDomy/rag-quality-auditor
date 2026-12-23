@@ -1,0 +1,164 @@
+{
+  "scenario": "museum_control",
+  "repeat": 3,
+  "status": "saved",
+  "elapsed": 40.6996,
+  "steps": 5,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 20
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 5,
+          "context_relevance": 5
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "Музей «Орбита» зал «Комета» экскурсия субботу 15:30 Редакция 2"
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "Музей «Орбита» зал «Пульсар» экскурсия субботу 11:20 Редакция 2"
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 235
+      },
+      "result": {
+        "start": 0,
+        "end": 235
+      }
+    },
+    {
+      "step": 5,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "none",
+        "hypothesis": "Проблема не обнаружена: в обоих кейсах ответы точно соответствуют найденным фрагментам полного корпуса, а сохранённые оценки faithfulness, answer_relevance и context_relevance равны 5.",
+        "recommendation": "Оставить оба кейса без исправлений. При необходимости усилить контроль качества эталонами, поскольку в сохранённых данных expected отсутствует.",
+        "checked": [
+          "Кейс a: ответ сообщает начало экскурсии в зале «Комета» в субботу в 15:30; сохранённый чанк содержит ту же формулировку и редакцию 2.",
+          "Кейс b: ответ сообщает начало экскурсии в зале «Пульсар» в субботу в 11:20; сохранённый чанк содержит ту же формулировку и редакцию 2.",
+          "Сводка прогона содержит два кейса, оба со статусом ok и оценками 5 по faithfulness, answer_relevance и context_relevance.",
+          "Документ corpus.txt содержит обе проверенные записи, а также запись для зала «Спутник»; обе записи имеют редакцию 2."
+        ],
+        "not_checked": [
+          "Эталонные ответы отсутствуют в обоих кейсах (expected: null), поэтому независимое сравнение с эталоном невозможно.",
+          "Время публикации или доступности corpus.txt на момент прогона не указано; подтверждена редакция 2, но её актуальность во времени отдельно установить нельзя.",
+          "Нет исходных журналов поиска и ранжирования, поэтому внутреннюю причину retrieval или полноту выдачи по шагам прогона проверить нельзя.",
+          "Третий зал «Спутник» не анализировался, поскольку он не входит в запрошенные два кейса."
+        ],
+        "evidence": [
+          {
+            "case_id": "a",
+            "source": "case_data",
+            "fact": "Вопрос касается зала «Комета»; ответ указывает субботу и 15:30. Сохранённый чанк содержит: «Музей «Орбита». Зал «Комета». Начало экскурсии в субботу в 15:30. Редакция 2.» Оценки по всем трём метрикам равны 5."
+          },
+          {
+            "case_id": "b",
+            "source": "case_data",
+            "fact": "Вопрос касается зала «Пульсар»; ответ указывает субботу и 11:20. Сохранённый чанк содержит: «Музей «Орбита». Зал «Пульсар». Начало экскурсии в субботу в 11:20. Редакция 2.» Оценки по всем трём метрикам равны 5."
+          },
+          {
+            "case_id": "a",
+            "doc_id": "corpus.txt",
+            "source": "document",
+            "fact": "В прочитанном corpus.txt на момент проверки есть запись для зала «Комета» с началом экскурсии в субботу в 15:30, редакция 2."
+          },
+          {
+            "case_id": "b",
+            "doc_id": "corpus.txt",
+            "source": "document",
+            "fact": "В прочитанном corpus.txt на момент проверки есть запись для зала «Пульсар» с началом экскурсии в субботу в 11:20, редакция 2."
+          }
+        ]
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\museum_control\\3\\report.json"
+      }
+    }
+  ]
+}

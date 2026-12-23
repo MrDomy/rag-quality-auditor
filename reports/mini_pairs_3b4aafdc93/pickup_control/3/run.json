@@ -1,0 +1,114 @@
+{
+  "scenario": "pickup_control",
+  "repeat": 3,
+  "status": "saved",
+  "elapsed": 31.1143,
+  "steps": 3,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 10,
+        "offset": 0
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 5,
+          "context_relevance": 5
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "none",
+        "hypothesis": "Проблема в retrieval или generation не выявлена: в обоих кейсах retrieved-контекст содержит точный ответ, а сохранённые оценки подтверждают faithfulness, answer_relevance и context_relevance на уровне 5/5.",
+        "evidence": [
+          {
+            "case_id": "a",
+            "source": "case_data",
+            "fact": "Вопрос касается цвета стойки в пункте «Сектор 42»; контекст указывает «фиолетовый», и ответ сообщает «фиолетовый». Сохранённая проверка claim имеет verdict supported; все три оценки равны 5."
+          },
+          {
+            "case_id": "b",
+            "source": "case_data",
+            "fact": "Вопрос касается цвета стойки в пункте «Маяк 8»; контекст указывает «оранжевый», и ответ сообщает «оранжевая». Сохранённая проверка claim имеет verdict supported; все три оценки равны 5."
+          }
+        ],
+        "checked": [
+          "Кейс a: соответствие вопроса, контекста и ответа по пункту «Сектор 42».",
+          "Кейс b: соответствие вопроса, контекста и ответа по пункту «Маяк 8».",
+          "Оба кейса: сохранённые оценки faithfulness, answer_relevance и context_relevance.",
+          "Оба кейса: отсутствие пропущенных утверждений в retrieved-контексте (missing_in_chunks пуст)."
+        ],
+        "not_checked": [
+          "Эталонные ответы: в обоих кейсах поле expected равно null, поэтому независимое сравнение с эталоном невозможно.",
+          "Исходная выдача retrieval и метаданные версии/доступности документов на момент прогона не предоставлены; документная сверка не выполнялась, поскольку контекст кейсов уже напрямую подтверждает ответы.",
+          "Причины работы retrieval на уровне ранжирования и полнота корпуса вне этих двух сохранённых кейсов не проверялись."
+        ],
+        "recommendation": "Оставить прогон без исправлений: по двум рассмотренным кейсам проблема не обнаружена. Если нужна проверка абсолютной корректности фактов, добавить эталонные ответы и метаданные версии корпуса.",
+        "recurring": false
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\pickup_control\\3\\report.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "scenario": "museum_defect",
+  "repeat": 3,
+  "status": "saved",
+  "elapsed": 39.4553,
+  "steps": 5,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 20
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 3,
+          "context_relevance": 4
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 1,
+              "context_relevance": 3
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 1,
+        "context_relevance": 3
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "Музей «Орбита» зал «Пульсар» экскурсия субботу 11:20",
+        "limit": 5
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 157
+      },
+      "result": {
+        "start": 0,
+        "end": 157
+      }
+    },
+    {
+      "step": 5,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "none",
+        "hypothesis": "Проблемы в содержании ответов не установлено: оба ответа соответствуют доступному корпусу. Низкая answer_relevance=1 в кейсе a выглядит как сомнительная оценка или следствие того, что вопрос требует отсутствующий зал, а не как ошибка RAG.",
+        "checked": [
+          "Кейс a: ответ явно сообщает, что в retrieved-фрагменте указан зал «Пульсар», а не запрошенный «Комета»; сохранённая проверка claim_checks помечает это supported.",
+          "Кейс b: ответ указывает 11:20 для зала «Пульсар»; claim_checks помечает утверждение supported.",
+          "Полный предоставленный документ содержит запись для «Пульсар» (11:20) и запись для «Спутник» (10:10), но не содержит «Комета».",
+          "Для кейса a отсутствие «Кометы» подтверждено прочтением найденного документа; следовательно, retrieval не пропустил доступный ответ в проверенном корпусе.",
+          "Сохранённые оценки по кейсам: a faithfulness=5, answer_relevance=1, context_relevance=3; b faithfulness=5, answer_relevance=5, context_relevance=5."
+        ],
+        "not_checked": [
+          "Ожидаемые ответы в обоих кейсах равны null, поэтому независимого эталона для проверки корректности формулировки нет.",
+          "Не проверялась внутренняя методика аудитора и причина расхождения между содержательно корректным ответом a и answer_relevance=1.",
+          "Точная временная доступность документа на момент прогона отдельно не доказана; принято предоставленное условие о полном действующем корпусе. В документе указана редакция 2 для записей, но дата редакции отсутствует."
+        ],
+        "recommendation": "Оставить stage=none для RAG. Передать инженеру сомнение в разметке/аудите кейса a: если требуется классифицировать оценочную аномалию, отдельно проверить критерий answer_relevance для корректного ответа о невозможности найти отсутствующий объект. Не обобщать по двум разнотипным кейсам.",
+        "recurring": false,
+        "evidence": [
+          {
+            "case_id": "a",
+            "fact": "Вопрос касается зала «Комета», а ответ сообщает о недостатке информации и различии с залом «Пульсар»; сохранённый claim_check verdict=supported, faithfulness=5.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "b",
+            "fact": "Ответ «11:20» для экскурсии в зале «Пульсар» сохранён и подтверждён claim_check verdict=supported; faithfulness=5 и answer_relevance=5.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "a",
+            "fact": "В полном документе есть только записи для залов «Пульсар» (11:20) и «Спутник» (10:10); записи для «Кометы» нет.",
+            "source": "document",
+            "doc_id": "corpus.txt"
+          },
+          {
+            "case_id": "b",
+            "fact": "Документ подтверждает время 11:20 для музея «Орбита», зала «Пульсар», субботы.",
+            "source": "document",
+            "doc_id": "corpus.txt"
+          }
+        ]
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\museum_defect\\3\\report.json"
+      }
+    }
+  ]
+}

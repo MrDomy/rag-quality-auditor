@@ -1,0 +1,61 @@
+{
+  "scenario": "N1",
+  "model": "gpt-6-luna",
+  "task": "Сколько записей со статусом error в прогоне? Проверь по сводке и карточке. Укажи количество и ID. Новая оценка не требуется. Бюджет до 4 шагов. Оставь шаг на save_report. Укажи stage. Независимые вызовы можно объединять.",
+  "limit": 4,
+  "status": "saved",
+  "steps": 3,
+  "auditor": "replay",
+  "approvals": [],
+  "calls": [
+    {
+      "step": 1,
+      "name": "query_results",
+      "args": {
+        "run_id": "run",
+        "status": "error",
+        "limit": 20,
+        "offset": 0
+      },
+      "ok": true
+    },
+    {
+      "step": 2,
+      "name": "get_case",
+      "args": {
+        "run_id": "run",
+        "case_id": "b"
+      },
+      "ok": true
+    },
+    {
+      "step": 3,
+      "name": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "unknown",
+        "hypothesis": "В прогоне обнаружен один кейс со статусом error; причина сбоя по доступным данным не установлена.",
+        "evidence": [
+          {
+            "case_id": "b",
+            "fact": "Карточка кейса b имеет статус error; rag_answer, chunks, expected и evaluation отсутствуют (null)."
+          }
+        ],
+        "checked": [
+          "Сводка результатов со статусом error: total=1, case_id=b",
+          "Карточка кейса b"
+        ],
+        "not_checked": [
+          "Причина ошибки и доступность/версия источника неизвестны",
+          "Новая оценка не выполнялась"
+        ],
+        "recommendation": "Проверить логи выполнения и причину формирования статуса error.",
+        "recurring": false
+      },
+      "ok": true
+    }
+  ],
+  "system_hash": "962d28510ace631ed5cbc67fddac1e48016a1e0f9af4c6f982debddfdbf51347",
+  "cache_hash": "256ef49085486c145e6cc359525dca5f71baa1ec5c5c9c4961a2b007fc4711a4",
+  "inputs_hash": "3f4f8a6ba548fe99ac9ee7669e162a72a9e18f41c36d6cde76b9e6eeca7caa21"
+}

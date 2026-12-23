@@ -1,0 +1,157 @@
+{
+  "scenario": "museum_defect",
+  "repeat": 1,
+  "status": "saved",
+  "elapsed": 37.2066,
+  "steps": 5,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 20,
+        "offset": 0
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 3,
+          "context_relevance": 4
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 1,
+              "context_relevance": 3
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 1,
+        "context_relevance": 3
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "Музей «Орбита» зал «Комета» экскурсия суббота",
+        "limit": 5
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 157
+      },
+      "result": {
+        "start": 0,
+        "end": 157
+      }
+    },
+    {
+      "step": 5,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "knowledge_base",
+        "hypothesis": "В кейсе a запрошенный зал «Комета» отсутствует в предоставленном полном корпусе; найденный фрагмент про «Пульсар» является нерелевантным отвлекающим контекстом. Генерация корректно сообщила о недостатке данных. В кейсе b ответ полностью подтверждён.",
+        "checked": [
+          "Прочитаны оба сохранённых кейса и их оценки.",
+          "В кейсе a вопрос про зал «Комета», а ответ явно указывает на несоответствие найденного фрагмента; claim_checks — supported, но answer_relevance сохранён как 1.",
+          "В кейсе b вопрос и ответ про зал «Пульсар» совпадают, время 11:20 подтверждено; все три оценки равны 5.",
+          "Поиск и чтение полного предоставленного корпуса: в нём есть только «Пульсар» (11:20) и «Спутник» (10:10), записи про «Комету» нет."
+        ],
+        "not_checked": [
+          "Исходный алгоритм/логи retrieval и полный список кандидатов недоступны, поэтому нельзя доказать, почему был выбран «Пульсар».",
+          "Версия и доступность корпуса на момент прогона явно не указаны; проверен только предоставленный в инструментах корпус.",
+          "Ожидаемый ответ expected=null, поэтому нельзя окончательно установить, является ли низкая answer_relevance ошибкой аудитора или разметки."
+        ],
+        "recommendation": "Добавить в корпус запись для зала «Комета», если она должна существовать; отдельно настроить retrieval на фильтрацию несовпадающих залов. Перепроверить низкую answer_relevance в кейсе a: она расходится с поддержанным claim и корректным отказом при отсутствии данных. Не считать это повторяющимся паттерном без дополнительных кейсов.",
+        "recurring": false,
+        "evidence": [
+          {
+            "case_id": "a",
+            "fact": "Ответ сообщает о недостатке информации, поскольку во фрагменте указан «Пульсар», а не запрошенная «Комета»; сохранённые claim_checks отмечают утверждение как supported.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "b",
+            "fact": "Для «Пульсара» ответ «11:20» полностью подтверждён фрагментом; faithfulness, answer_relevance и context_relevance сохранены как 5.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "a",
+            "fact": "В сохранённом контексте кейса a присутствует только запись про зал «Пульсар» с временем 11:20.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "b",
+            "fact": "В сохранённом контексте кейса b присутствует запись про зал «Пульсар» с временем 11:20.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "a",
+            "fact": "Прочитанный корпус содержит записи только для «Пульсара» (11:20) и «Спутника» (10:10); записи для «Кометы» нет.",
+            "source": "document",
+            "doc_id": "corpus.txt"
+          }
+        ]
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\museum_defect\\1\\report.json"
+      }
+    }
+  ]
+}

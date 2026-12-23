@@ -1,0 +1,23 @@
+{
+  "run_id": "run",
+  "stage": "unknown",
+  "hypothesis": "Проверка ограничена решением инженера.",
+  "evidence": [
+    {
+      "case_id": "c1",
+      "fact": "Для первой записи получены оценки."
+    }
+  ],
+  "checked": [
+    "Оценены c1–c10"
+  ],
+  "not_checked": [
+    "c11: отказ инженера"
+  ],
+  "recommendation": "Уточнить необходимость дальнейших проверок.",
+  "recurring": false,
+  "audit_stats": {
+    "sent": 10,
+    "denied": 1
+  }
+}

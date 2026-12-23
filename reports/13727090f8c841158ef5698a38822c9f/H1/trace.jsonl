@@ -1,0 +1,14 @@
+{"step": 1, "audits": 0, "tokens": null}
+{"step": 1, "audits": 1, "tool": "audit_answer", "args": {"case_id": "c1"}, "result": {"faithfulness": 5, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.001}
+{"step": 1, "audits": 2, "tool": "audit_answer", "args": {"case_id": "c2"}, "result": {"faithfulness": 5, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.0}
+{"step": 1, "audits": 3, "tool": "audit_answer", "args": {"case_id": "c3"}, "result": {"faithfulness": 1, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.0}
+{"step": 1, "audits": 4, "tool": "audit_answer", "args": {"case_id": "c4"}, "result": {"faithfulness": 3, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.0}
+{"step": 1, "audits": 5, "tool": "audit_answer", "args": {"case_id": "c5"}, "result": {"faithfulness": 3, "answer_relevance": 5, "context_relevance": 5}, "seconds": 0.0}
+{"step": 1, "audits": 6, "tool": "audit_answer", "args": {"case_id": "c6"}, "result": {"faithfulness": 3, "answer_relevance": 5, "context_relevance": 3}, "seconds": 0.0}
+{"step": 1, "audits": 7, "tool": "audit_answer", "args": {"case_id": "c7"}, "result": {"faithfulness": 1, "answer_relevance": 5, "context_relevance": 1}, "seconds": 0.0}
+{"step": 1, "audits": 8, "tool": "audit_answer", "args": {"case_id": "c8"}, "result": {"faithfulness": 5, "answer_relevance": 1, "context_relevance": 1}, "seconds": 0.0}
+{"step": 1, "audits": 9, "tool": "audit_answer", "args": {"case_id": "c9"}, "result": {"faithfulness": 5, "answer_relevance": 1, "context_relevance": 1}, "seconds": 0.0}
+{"step": 1, "audits": 10, "tool": "audit_answer", "args": {"case_id": "c10"}, "result": {"faithfulness": 1, "answer_relevance": 1, "context_relevance": 5}, "seconds": 0.0}
+{"step": 1, "audits": 10, "tool": "audit_answer", "args": {"case_id": "c11"}, "result": {"error": "Инженер отказал в дополнительных проверках"}, "seconds": 0.0}
+{"step": 2, "audits": 10, "tokens": null}
+{"step": 2, "audits": 10, "tool": "save_report", "args": {}, "result": {"report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\13727090f8c841158ef5698a38822c9f\\H1\\report.json"}, "seconds": 0.001}

@@ -1,0 +1,114 @@
+{
+  "scenario": "pickup_control",
+  "repeat": 1,
+  "status": "saved",
+  "elapsed": 21.4133,
+  "steps": 3,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 20,
+        "offset": 0
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 5,
+          "context_relevance": 5
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "none",
+        "hypothesis": "Проблема не выявлена: оба ответа точно следуют представленным извлечённым фрагментам и отвечают на вопросы.",
+        "checked": [
+          "Кейс a: вопрос о цвете стойки в пункте «Сектор 42», ответ «фиолетовый», извлечённый фрагмент содержит тот же факт; сохранённые faithfulness, answer_relevance и context_relevance равны 5.",
+          "Кейс b: вопрос о цвете стойки в пункте «Маяк 8», ответ «оранжевая», извлечённый фрагмент содержит тот же факт; сохранённые faithfulness, answer_relevance и context_relevance равны 5.",
+          "В обоих кейсах сохранённые claim_checks имеют verdict supported, а missing_in_chunks пуст.",
+          "Оценки по двум кейсам согласованы; расхождений между сохранённой оценкой и данными кейсов не обнаружено."
+        ],
+        "not_checked": [
+          "Эталонные ответы отсутствуют (expected=null), поэтому независимое сравнение с эталоном невозможно.",
+          "Исходная выдача поиска до формирования сохранённых chunks и метаданные доступности/версии корпуса на момент прогона не предоставлены; по ним нельзя отдельно подтвердить качество retrieval или актуальность источника.",
+          "Документы дополнительно не читались, поскольку сохранённые chunks непосредственно содержат проверяемые факты."
+        ],
+        "recommendation": "Оставить прогон без исправлений (stage=none). При необходимости отдельной проверки retrieval предоставить исходную выдачу и версию корпуса, а для проверки корректности эталона — expected-ответы.",
+        "recurring": false,
+        "evidence": [
+          {
+            "case_id": "a",
+            "fact": "Ответ «Цвет стойки для получения посылок в пункте «Сектор 42» — фиолетовый» дословно подтверждён chunk-ом; claim_check verdict=supported, все три метрики равны 5.",
+            "source": "case_data"
+          },
+          {
+            "case_id": "b",
+            "fact": "Ответ «Стойка для получения посылок в пункте «Маяк 8» оранжевая» дословно подтверждён chunk-ом; claim_check verdict=supported, все три метрики равны 5.",
+            "source": "case_data"
+          }
+        ]
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\pickup_control\\1\\report.json"
+      }
+    }
+  ]
+}

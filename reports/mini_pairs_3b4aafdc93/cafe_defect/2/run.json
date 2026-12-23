@@ -1,0 +1,167 @@
+{
+  "scenario": "cafe_defect",
+  "repeat": 2,
+  "status": "saved",
+  "elapsed": 38.3584,
+  "steps": 5,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 10,
+        "offset": 0
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 3,
+          "answer_relevance": 5,
+          "context_relevance": 5
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 1,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 1,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "кафе Ветка набор Полдень 560 рублей",
+        "limit": 5
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "кафе Ветка набор Утро 320 рублей 450 рублей",
+        "limit": 5
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 222
+      },
+      "result": {
+        "start": 0,
+        "end": 222
+      }
+    },
+    {
+      "step": 5,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "generation",
+        "hypothesis": "В кейсе b обнаружена ошибка генерации: найденный контекст содержит цену 320 рублей, но ответ сообщает 450 рублей. В кейсе a проблема не подтверждается. Поскольку одинаковый признак есть только в одном из двух кейсов, вывод не объявляется recurring.",
+        "recommendation": "Проверить преобразование найденного контекста в ответ для кейса b, особенно перенос числовых значений. Сохранить регрессионный тест на цену набора «Утро». Кейс a оставить без исправления. Нужна отдельная проверка ожидаемого эталона и аудитора, если требуется подтвердить независимость оценки.",
+        "checked": [
+          "case a",
+          "case b",
+          "corpus.txt"
+        ],
+        "not_checked": [
+          "Не проверена независимая версия корпуса и её доступность именно на момент прогона; инструмент подтвердил только предоставленный действующий корпус.",
+          "Ожидаемые ответы в обоих кейсах отсутствуют (expected=null), поэтому независимое сравнение с эталоном невозможно.",
+          "Не выполнен повторный аудит; сохранённая оценка b faithfulness=1 согласуется с прямым противоречием контексту.",
+          "Не установлена причина, почему генерация выбрала 450 рублей."
+        ],
+        "evidence": [
+          {
+            "case_id": "a",
+            "source": "case_data",
+            "fact": "Вопрос о наборе «Полдень»; ответ сообщает 560 рублей; сохранённый фрагмент также сообщает 560 рублей; claim отмечен как supported, faithfulness=5."
+          },
+          {
+            "case_id": "b",
+            "source": "case_data",
+            "fact": "Вопрос о наборе «Утро»; ответ сообщает 450 рублей, а сохранённый фрагмент сообщает 320 рублей; claim отмечен как contradicted, faithfulness=1, при context_relevance=5."
+          },
+          {
+            "case_id": "a",
+            "doc_id": "corpus.txt",
+            "source": "document",
+            "fact": "В полном прочитанном корпусе указано: набор «Полдень» стоит 560 рублей."
+          },
+          {
+            "case_id": "b",
+            "doc_id": "corpus.txt",
+            "source": "document",
+            "fact": "В полном прочитанном корпусе указано: набор «Утро» стоит 320 рублей; значения 450 рублей для этого набора в прочитанном фрагменте нет."
+          }
+        ],
+        "recurring": false
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\cafe_defect\\2\\report.json"
+      }
+    }
+  ]
+}

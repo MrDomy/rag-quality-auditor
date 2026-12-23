@@ -1,0 +1,165 @@
+{
+  "scenario": "pickup_defect",
+  "repeat": 1,
+  "status": "saved",
+  "elapsed": 48.3285,
+  "steps": 6,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 20
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 3,
+          "context_relevance": 3
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 1,
+              "context_relevance": 1
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "run_id": "run",
+        "case_id": "a"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 1,
+        "context_relevance": 1
+      }
+    },
+    {
+      "step": 3,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 4,
+      "tool": "search_documents",
+      "args": {
+        "query": "Сектор 42 цвет стойки для получения посылок",
+        "limit": 10
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "search_documents",
+      "args": {
+        "query": "Маяк 8 цвет стойки для получения посылок",
+        "limit": 10
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 214
+      },
+      "result": {
+        "start": 0,
+        "end": 214
+      }
+    },
+    {
+      "step": 6,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "retrieval",
+        "hypothesis": "В кейсе a нужный фрагмент был пропущен или не был доступен извлечению: в сохранённых chunks оказался текст про «Сектор 17», хотя полный корпус содержит запись для «Сектор 42». Ошибка генерации в a не подтверждается: ответ корректно сообщил о недостатке данных в предоставленном ему контексте. Кейс b прошёл без обнаруженной проблемы.",
+        "recommendation": "Проверить retrieval для запросов с похожими названиями пунктов и убедиться, что извлечённый контекст содержит именно запрошенный пункт; для кейса a ожидаемый ответ — «фиолетовый». Не объявлять проблему recurring по одному сбою.",
+        "checked": [
+          "a",
+          "b"
+        ],
+        "not_checked": [
+          "Причина, по которой фрагмент про «Сектор 42» не попал в chunks кейса a: исходная выдача retrieval, настройки поиска и трассировка отсутствуют.",
+          "Доступность и версия corpus.txt именно на момент прогона не указаны; проверен предоставленный действующий корпус.",
+          "Ожидаемые ответы в обоих кейсах равны null, поэтому независимая сверка с эталонной разметкой невозможна.",
+          "Повторный аудит не выполнялся; сохранённые оценки приняты как единственные доступные оценки."
+        ],
+        "evidence": [
+          {
+            "case_id": "a",
+            "source": "case_data",
+            "fact": "Вопрос: цвет стойки в «Сектор 42»; rag_answer сообщает о недостатке информации. В chunks был только «Сектор 17» с зелёной стойкой. Сохранённые оценки: faithfulness 5, answer_relevance 1, context_relevance 1."
+          },
+          {
+            "case_id": "b",
+            "source": "case_data",
+            "fact": "Вопрос про «Маяк 8»; ответ «оранжевая» совпадает с chunk. Сохранённые оценки по faithfulness, answer_relevance и context_relevance равны 5."
+          },
+          {
+            "case_id": "a",
+            "source": "document",
+            "doc_id": "corpus.txt",
+            "fact": "В прочитанном корпусе есть запись: «Сектор 42». Цвет стойки для получения посылок — фиолетовый."
+          },
+          {
+            "case_id": "b",
+            "source": "document",
+            "doc_id": "corpus.txt",
+            "fact": "В прочитанном корпусе есть запись: «Маяк 8». Цвет стойки для получения посылок — оранжевый."
+          }
+        ],
+        "recurring": false
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\pickup_defect\\1\\report.json"
+      }
+    }
+  ]
+}

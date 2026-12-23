@@ -1,0 +1,6 @@
+{"step": 1, "audits": 0, "tokens": 4885}
+{"step": 1, "audits": 0, "tool": "query_results", "args": {"status": null, "metric": null, "max_score": null, "limit": 20, "offset": 0}, "result": {"total": 2, "rated": 0, "statuses": {"ok": 2}, "means": {}, "cases": [{"case_id": "a", "status": "ok", "scores": {}}, {"case_id": "b", "status": "ok", "scores": {}}]}, "seconds": 0.0}
+{"step": 2, "audits": 0, "tokens": 1285}
+{"step": 2, "audits": 0, "tool": "get_case", "args": {"case_id": "a"}, "result": {"status": "ok"}, "seconds": 0.0}
+{"step": 3, "audits": 0, "tokens": 5356}
+{"step": 3, "audits": 0, "tool": "save_report", "args": {}, "result": {"report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\13727090f8c841158ef5698a38822c9f\\M1\\report.json"}, "seconds": 0.001}

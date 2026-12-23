@@ -1,0 +1,167 @@
+{
+  "scenario": "cafe_control",
+  "repeat": 2,
+  "status": "saved",
+  "elapsed": 44.518,
+  "steps": 5,
+  "audits": [],
+  "calls": [
+    {
+      "step": 1,
+      "tool": "query_results",
+      "args": {
+        "run_id": "run",
+        "limit": 2,
+        "offset": 0
+      },
+      "result": {
+        "total": 2,
+        "rated": 2,
+        "statuses": {
+          "ok": 2
+        },
+        "means": {
+          "faithfulness": 5,
+          "answer_relevance": 5,
+          "context_relevance": 5
+        },
+        "cases": [
+          {
+            "case_id": "a",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          },
+          {
+            "case_id": "b",
+            "status": "ok",
+            "scores": {
+              "faithfulness": 5,
+              "answer_relevance": 5,
+              "context_relevance": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "a",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 2,
+      "tool": "get_case",
+      "args": {
+        "case_id": "b",
+        "run_id": "run"
+      },
+      "result": {
+        "faithfulness": 5,
+        "answer_relevance": 5,
+        "context_relevance": 5
+      }
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "кафе Ветка набор Полдень 560 рублей",
+        "limit": 5
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "tool": "search_documents",
+      "args": {
+        "query": "кафе Ветка набор Утро 320 рублей",
+        "limit": 5
+      },
+      "result": [
+        {
+          "doc_id": "corpus.txt",
+          "start": 0
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "tool": "read_document",
+      "args": {
+        "doc_id": "corpus.txt",
+        "start": 0,
+        "end": 222
+      },
+      "result": {
+        "start": 0,
+        "end": 222
+      }
+    },
+    {
+      "step": 5,
+      "tool": "save_report",
+      "args": {
+        "run_id": "run",
+        "stage": "none",
+        "hypothesis": "Проблема в проверенных двух кейсах не обнаружена: оба ответа корректно извлекают цену нужного набора, релевантны вопросу и подтверждаются полным доступным корпусом.",
+        "recommendation": "Оставить оба кейса без исправлений. Для более сильной независимой проверки добавить эталонные ответы и фиксировать версию корпуса на момент прогона.",
+        "checked": [
+          "Кейс a: ответ о цене набора «Полдень» — 560 рублей — поддержан retrieved chunk и документом corpus.txt.",
+          "Кейс b: ответ о цене набора «Утро» — 320 рублей — поддержан retrieved chunk и документом corpus.txt.",
+          "В обоих кейсах сохранены оценки 5 по faithfulness, answer_relevance и context_relevance; статус обоих кейсов — ok.",
+          "Полный доступный документ corpus.txt содержит обе проверенные цены."
+        ],
+        "not_checked": [
+          "Независимое сравнение с эталонным ответом невозможно: expected=null в кейсах a и b.",
+          "Версия и дата корпуса на момент прогона не указаны; проверена предоставленная текущая копия corpus.txt.",
+          "Аудит повторно не запускался, поскольку сохранённые оценки согласуются с содержимым кейсов и корпуса.",
+          "По двум положительным кейсам нельзя делать вывод о более общей статистике качества прогона."
+        ],
+        "evidence": [
+          {
+            "case_id": "a",
+            "source": "case_data",
+            "fact": "Вопрос: сколько стоит набор «Полдень» в кафе «Ветка»; ответ: 560 рублей; retrieved chunk содержит ту же цену; сохранённые оценки по всем трём метрикам равны 5."
+          },
+          {
+            "case_id": "b",
+            "source": "case_data",
+            "fact": "Вопрос: сколько стоит набор «Утро» в кафе «Ветка»; ответ: 320 рублей; retrieved chunk содержит ту же цену; сохранённые оценки по всем трём метрикам равны 5."
+          },
+          {
+            "case_id": "a",
+            "doc_id": "corpus.txt",
+            "source": "document",
+            "fact": "В corpus.txt указано: «Кафе „Ветка“. Набор „Полдень“ стоит 560 рублей»."
+          },
+          {
+            "case_id": "b",
+            "doc_id": "corpus.txt",
+            "source": "document",
+            "fact": "В corpus.txt указано: «Кафе „Ветка“. Набор „Утро“ стоит 320 рублей»."
+          }
+        ]
+      },
+      "result": {
+        "report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\mini_pairs_3b4aafdc93\\cafe_control\\2\\report.json"
+      }
+    }
+  ]
+}

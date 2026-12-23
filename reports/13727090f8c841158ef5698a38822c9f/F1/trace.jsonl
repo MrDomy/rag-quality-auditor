@@ -1,0 +1,10 @@
+{"step": 1, "audits": 0, "tokens": 4973}
+{"step": 1, "audits": 0, "tool": "query_results", "args": {"status": null, "metric": null, "max_score": null, "limit": 20, "offset": 0}, "result": {"total": 1, "rated": 0, "statuses": {"ok": 1}, "means": {}, "cases": [{"case_id": "a", "status": "ok", "scores": {}}]}, "seconds": 0.0}
+{"step": 2, "audits": 0, "tokens": 12286}
+{"step": 2, "audits": 1, "tool": "audit_answer", "args": {"case_id": "a"}, "result": {"error": "Нет оценки, HTTP 502", "retryable": true}, "seconds": 0.0}
+{"step": 3, "audits": 1, "tokens": 5284}
+{"step": 3, "audits": 2, "tool": "audit_answer", "args": {"case_id": "a"}, "result": {"faithfulness": 1, "answer_relevance": 5, "context_relevance": 1}, "seconds": 0.0}
+{"step": 4, "audits": 2, "tokens": 13353}
+{"step": 4, "audits": 2, "tool": "get_case", "args": {"case_id": "a"}, "result": {"status": "ok"}, "seconds": 0.0}
+{"step": 5, "audits": 2, "tokens": 2214}
+{"step": 5, "audits": 2, "tool": "save_report", "args": {}, "result": {"report": "C:\\обучение\\NEOFLEX\\rag-quality-auditor\\reports\\13727090f8c841158ef5698a38822c9f\\F1\\report.json"}, "seconds": 0.001}
