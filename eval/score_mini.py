@@ -30,15 +30,34 @@ def is_failure(result):
     return isinstance(result, dict) and ("error" in result or "stop" in result)
 
 
+def checked_report(folder, run):
+    label = f"{run['scenario']}, повтор {run['repeat']}"
+    path = folder / "report.json"
+    saves = [
+        call for call in run["calls"]
+        if call["tool"] == "save_report" and not is_failure(call["result"])
+        and call["result"].get("report")
+    ]
+    if len(saves) != int(path.is_file()) or (run["status"] == "saved") != path.is_file():
+        raise ValueError(f"{label}: расходятся status, save_report и наличие report.json")
+    if not saves:
+        return None
+    expected = Report.model_validate(saves[0]["args"]).model_dump(mode="json")
+    actual = load(path)
+    actual.pop("audit_stats", None)  # Счётчики добавляет приложение после вызова.
+    for field in sorted(expected.keys() | actual.keys()):
+        if field not in actual or field not in expected or digest(actual[field]) != digest(expected[field]):
+            raise ValueError(f"{label}: поле {field} в report.json расходится с save_report")
+    return actual
+
+
 def score(folder, scenario, control):
     run = load(folder / "run.json")
-    report_path = folder / "report.json"
-    report = load(report_path) if report_path.exists() else None
+    report = checked_report(folder, run)
     target = set(scenario["gold"]["affected"])
     expected = scenario["gold"]["stage"]
     if report:
-        parsed = Report.from_saved(report_path)
-        report_args = Report.model_validate(parsed.model_dump())
+        report_args = Report.model_validate(report)
         ids = {item.case_id for item in report_args.evidence}
     else:
         ids = set()
@@ -202,7 +221,9 @@ def evaluate(folder):
         key: sum(row[key] for row in rows)
         for key in ("requests", "calls", "tool_errors", "audits", "cache_misses")
     }
-    preparation = len((folder / "rag_requests.jsonl").read_text(encoding="utf-8").splitlines())
+    preparation = 0 if cfg.get("mode") == "replay" else len(
+        (folder / "rag_requests.jsonl").read_text(encoding="utf-8").splitlines()
+    )
     if costs["requests"] + preparation > cfg["request_limit"]:
         raise ValueError("Число запросов превысило лимит конфигурации")
     tokens = [r["tokens"] for r in rows]
@@ -221,7 +242,7 @@ def evaluate(folder):
         "evidence_precision": round(mean(found_precision), 4) if found_precision else None,
         "request_limit": cfg["request_limit"],
         "preparation_requests": preparation,
-        "time_median": round(median(r["seconds"] for r in rows), 3),
+        "time_median": None if cfg.get("mode") == "replay" else round(median(r["seconds"] for r in rows), 3),
         "tokens": sum(tokens) if None not in tokens else None,
         **costs,
         "scenarios": groups,

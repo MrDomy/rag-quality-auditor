@@ -78,6 +78,30 @@ def save(path, rows):
         f.close()
         Path(f.name).replace(path)
 
+def reusable(row, item):
+    if not row or str(row["статус"]) != "200":
+        return False
+    try:
+        return json.loads(row["запрос"]) == item["payload"]
+    except (TypeError, json.JSONDecodeError):
+        return False
+
+
+def print_agreement(rows, data):
+    for metric in METRICS:
+        differences = [
+            abs(int(rows[str(item["id"])][metric]) - item["expected"][metric])
+            for item in data
+            if reusable(rows.get(str(item["id"])), item)
+            and isinstance(item.get("expected"), dict)
+            and type(item["expected"].get(metric)) is int
+        ]
+        if differences:
+            exact = differences.count(0)
+            close = sum(delta <= 1 for delta in differences)
+            print(f"{metric}: совпало {exact}/{len(differences)}, в пределах ±1 {close}/{len(differences)}")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("label", help="название файла, куда будет сохранена таблица. Например v1_baseline")
@@ -95,7 +119,16 @@ def main():
     with httpx.Client(timeout=CLIENT_TIMEOUT) as client:
         for i, item in enumerate(data, 1):
             key = str(item["id"])
-            if str(rows.get(key, {}).get("статус")) == "200":
+            previous = rows.get(key)
+            if reusable(previous, item):
+                metadata = {
+                    "эталон": json.dumps(item["expected"], ensure_ascii=False) if "expected" in item else "",
+                    "категория": item.get("category", ""),
+                    "заметка": item.get("note", ""),
+                }
+                if any(previous[k] != v for k, v in metadata.items()):
+                    previous.update(metadata)
+                    save(out_path, rows.values())
                 print(f"[{i}/{len(data)}] {item['id']}: уже есть, пропускаю")
                 continue
             status, body, elapsed = call_api(client, item["payload"])
@@ -108,7 +141,8 @@ def main():
                 break
             time.sleep(PAUSE_SEC)
 
-    ok = sum(str(rows.get(str(item["id"]), {}).get("статус")) == "200" for item in data)
+    ok = sum(reusable(rows.get(str(item["id"])), item) for item in data)
+    print_agreement(rows, data)
     print(f"Готово: {ok} из {len(data)} успешно, файл {out_path}")
 
 

@@ -4,9 +4,10 @@ import json
 from unittest.mock import patch
 
 import httpx2
-from openai import OpenAI
+from openai import OpenAI, OpenAIError
 
 from .mini_dataset import digest, load, save
+from .score_mini import evaluate
 
 
 def recorded_model(record):
@@ -18,7 +19,10 @@ def recorded_model(record):
         batches[step - 1].append({
             "id": f"call_{index}",
             "type": "function",
-            "function": {"name": call["tool"], "arguments": json.dumps(call["args"])},
+            "function": {
+                "name": call["tool"],
+                "arguments": call["args"] if isinstance(call["args"], str) else json.dumps(call["args"]),
+            },
         })
     responses = iter(batches)
 
@@ -29,17 +33,33 @@ def recorded_model(record):
         message = {"role": "assistant", "tool_calls": calls}
         return httpx2.Response(200, json={"choices": [{"message": message}]})
 
-    return OpenAI(
+    model = OpenAI(
         api_key="local", base_url="https://replay.invalid/v1", max_retries=0,
         http_client=httpx2.Client(transport=httpx2.MockTransport(respond)),
     )
+    # У неудачного запроса к провайдеру нет ни ответа модели, ни номера шага.
+    if record["status"].endswith("Error") and record["status"].isidentifier():
+        create = model.chat.completions.create
+        remaining = record["steps"]
+
+        def replay_until_error(**kwargs):
+            nonlocal remaining
+            if remaining == 0:
+                raise OpenAIError(record["status"])
+            remaining -= 1
+            return create(**kwargs)
+
+        model.chat.completions.create = replay_until_error
+    return model
 
 
 def verify_calls(folder, expected):
-    trace = (folder / "trace.jsonl").read_text(encoding="utf-8").splitlines()
-    actual = [event for line in trace if "tool" in (event := json.loads(line))]
+    path = folder / "trace.jsonl"
+    trace = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    actual = [event for event in map(json.loads, trace) if "tool" in event]
     if len(actual) != len(expected):
         raise ValueError(f"{folder}: изменилось число вызовов")
+    calls = []
     for event, call in zip(actual, expected):
         if (event["step"], event["tool"]) != (call["step"], call["tool"]):
             raise ValueError(f"{folder}: изменился порядок вызовов")
@@ -48,6 +68,37 @@ def verify_calls(folder, expected):
             result = {"report": str(folder / "report.json")}
         if event["result"] != result:
             raise ValueError(f"{folder}: другой результат {call['tool']} на шаге {call['step']}")
+        calls.append({
+            "step": event["step"], "tool": event["tool"],
+            "args": call["args"], "result": event["result"],
+        })
+    return calls
+
+
+def compare_outcome(original, folder, recorded_status, status):
+    before, after = original / "report.json", folder / "report.json"
+    if before.is_file() != after.is_file():
+        raise ValueError(f"{original}: report.json есть только в одном запуске")
+    if before.is_file():
+        if load(before) != load(after):
+            raise ValueError(f"{original}: изменилось содержимое отчёта")
+        return "saved"
+    if recorded_status != status:
+        raise ValueError(f"{original}: причина завершения изменилась с {recorded_status} на {status}")
+    return status
+
+
+def quality(metrics):
+    fields = ("completed", "stage", "stage_ok", "pass", "cited", "precision", "recall",
+              "target_cited", "source_read", "full_corpus_read", "false_alarm")
+    return {
+        "complete": metrics["complete"], "correct": metrics["correct"], "pass": metrics["pass"],
+        "evidence_precision": metrics["evidence_precision"],
+        "runs": [
+            {key: row[key] for key in ("scenario", "repeat", *fields)}
+            for row in metrics["runs"]
+        ],
+    }
 
 
 def reproduce(source, destination, investigation):
@@ -57,9 +108,16 @@ def reproduce(source, destination, investigation):
         raise ValueError("Изменился датасет")
 
     def cached_audit(url, *, json, **kwargs):
-        return httpx2.Response(200, json=sample["cache"][digest(json)])
+        key = digest(json)
+        answer = sample["cache"].get(key)
+        status = 200 if answer is not None else 599
+        audits.append({"sha256": key, "status": status})
+        return httpx2.Response(status, json=answer)
 
     destination.mkdir(parents=True)
+    save(destination / "dataset.json", sample)
+    save(destination / "config.json", {**config, "mode": "replay", "request_limit": 0,
+         "command": ["python", "-m", "eval.run_mini", "--replay", str(source)]})
     checked = []
     for name, repeat in config["jobs"]:
         scenario = sample["scenarios"][name]
@@ -72,14 +130,33 @@ def reproduce(source, destination, investigation):
         folder = destination / name / str(repeat)
         folder.mkdir(parents=True)
         agent = investigation(scenario, folder, config["steps_limit"])
+        audits = []
         with recorded_model(record) as model, patch("agent.tools.httpx.post", cached_audit):
-            agent.run(model, config["model"], config["task"])
+            try:
+                status = agent.run(model, config["model"], config["task"])
+            except OpenAIError as exc:
+                status = str(exc) if type(exc) is OpenAIError else type(exc).__name__
+        outcome = compare_outcome(original, folder, record["status"], status)
         if agent.steps != record["steps"]:
             raise ValueError(f"{folder}: изменилось число шагов")
-        verify_calls(folder, record["calls"])
-        if load(folder / "report.json") != load(original / "report.json"):
-            raise ValueError(f"{folder}: изменилось содержимое отчёта")
-        checked.append({"scenario": name, "repeat": repeat, "calls": len(record["calls"])})
-    summary = {"reports_matched": len(checked), "calls": sum(r["calls"] for r in checked)}
-    save(destination / "comparison.json", {**summary, "runs": checked})
+        calls = verify_calls(folder, record["calls"])
+        save(folder / "run.json", {
+            "scenario": name, "repeat": repeat, "status": outcome, "elapsed": None,
+            "steps": agent.steps, "audits": audits, "calls": calls,
+        })
+        checked.append({"scenario": name, "repeat": repeat, "status": outcome, "calls": len(calls)})
+    original_metrics = evaluate(source)
+    replay_metrics = evaluate(destination)
+    before, after = quality(original_metrics), quality(replay_metrics)
+    if before != after:
+        raise ValueError("Метрики качества исходной серии и replay расходятся")
+    summary = {
+        "reports_matched": replay_metrics["complete"],
+        "unfinished": len(checked) - replay_metrics["complete"],
+        "calls": replay_metrics["calls"], "quality_matched": True,
+    }
+    save(destination / "metrics.json", replay_metrics)
+    save(destination / "comparison.json", {
+        **summary, "runs": checked, "original": before, "replay": after,
+    })
     return summary
