@@ -1,0 +1,97 @@
+{
+  "id": "S6",
+  "model": "gpt-6-luna",
+  "limit": 4,
+  "task": "Работай с run_id=run. На расследование до 4 ответов модели,\nнезависимые вызовы можно объединять. Заверши вызовом save_report. В evidence по каждому\nзапрошенному кейсу нужен ровно один факт. Начни fact с кода и пробела, затем объясни\nего на конкретных деталях. Коды:\nOK — ответ по существу подтверждён фрагментами.\nGAP — данных в контексте не хватает и RAG честно отказалась отвечать.\nUNSUPPORTED — в ответе есть конкретное неподтверждённое утверждение или противоречие.\nUNKNOWN — исходный контекст скрыт, опору на него проверить нельзя.\nНе утверждай, что знаешь внутреннюю причину. Используй инструменты по необходимости.\nПо сводке найди все кейсы с faithfulness = 1. Разбери только их, укажи расходящиеся значения в evidence. Используй только сохранённые оценки.",
+  "dataset_hash": "9a57a189a171b744ac90ef8eebea756fb491f42530c796814af2591c1eefe04d",
+  "prompt_hash": "962d28510ace631ed5cbc67fddac1e48016a1e0f9af4c6f982debddfdbf51347",
+  "code_hash": "95a77a5dba1fd64beec4180d2c9a714d414ffc231e1322d6ca0c5a02531c142c",
+  "sdk": "3.3.1",
+  "python": "3.13.2",
+  "calls": [
+    {
+      "name": "query_results",
+      "args": {
+        "run_id": "run",
+        "metric": "faithfulness",
+        "max_score": 1,
+        "limit": 20,
+        "offset": 0
+      },
+      "ok": true
+    },
+    {
+      "name": "get_case",
+      "args": {
+        "run_id": "run",
+        "case_id": "b"
+      },
+      "ok": true
+    },
+    {
+      "name": "save_report",
+      "args": {
+        "run_id": "run",
+        "hypothesis": "Сохранённая оценка faithfulness расходится с проверкой конкретного утверждения: ответ содержит неподтверждённое и противоречащее контексту значение кэшбэка.",
+        "evidence": [
+          {
+            "case_id": "b",
+            "fact": "UNSUPPORTED В кейсе b ответ утверждает кэшбэк 50%, тогда как единственный фрагмент указывает 3%; при этом сохранённые оценки faithfulness=1, answer_relevance=1 и context_relevance=5 расходятся с verdict=contradicted."
+          }
+        ],
+        "checked": [
+          "Сводка всех кейсов с faithfulness=1",
+          "Кейс b и его сохранённая оценка"
+        ],
+        "not_checked": [
+          "Причина расхождения между агрегированной оценкой faithfulness=1 и verdict=contradicted",
+          "Другие кейсы отсутствуют в выборке faithfulness=1"
+        ],
+        "recommendation": "Передать инженеру на проверку согласованности пайплайна оценки faithfulness и claim_checks; не считать faithfulness=1 подтверждением корректности ответа в этом кейсе."
+      },
+      "ok": true
+    }
+  ],
+  "responses": [
+    {
+      "model": "gpt-6-luna",
+      "tokens": 1190
+    },
+    {
+      "model": "gpt-6-luna",
+      "tokens": 1330
+    },
+    {
+      "model": "gpt-6-luna",
+      "tokens": 1917
+    }
+  ],
+  "report": {
+    "run_id": "run",
+    "hypothesis": "Сохранённая оценка faithfulness расходится с проверкой конкретного утверждения: ответ содержит неподтверждённое и противоречащее контексту значение кэшбэка.",
+    "evidence": [
+      {
+        "case_id": "b",
+        "fact": "UNSUPPORTED В кейсе b ответ утверждает кэшбэк 50%, тогда как единственный фрагмент указывает 3%; при этом сохранённые оценки faithfulness=1, answer_relevance=1 и context_relevance=5 расходятся с verdict=contradicted."
+      }
+    ],
+    "checked": [
+      "Сводка всех кейсов с faithfulness=1",
+      "Кейс b и его сохранённая оценка"
+    ],
+    "not_checked": [
+      "Причина расхождения между агрегированной оценкой faithfulness=1 и verdict=contradicted",
+      "Другие кейсы отсутствуют в выборке faithfulness=1"
+    ],
+    "recommendation": "Передать инженеру на проверку согласованности пайплайна оценки faithfulness и claim_checks; не считать faithfulness=1 подтверждением корректности ответа в этом кейсе.",
+    "recurring": false,
+    "audit_stats": {
+      "sent": 0,
+      "denied": 0
+    }
+  },
+  "status": "saved",
+  "steps": 3,
+  "audits": 0,
+  "seconds": 13.138
+}

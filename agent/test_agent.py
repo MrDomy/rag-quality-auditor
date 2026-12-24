@@ -101,7 +101,8 @@ class Scenarios(unittest.TestCase):
     def test_optional_docs_and_offsets(self):
         self.assertEqual(4, len(self.agent.tools.schemas()))
         self.assertIn("error", self.call("search_documents", query="вопрос"))
-        docs = load_documents(ROOT / "scene-search-rag/data")
+        (self.folder / "authors.txt").write_text("Роберт Шекли. Рассказы.", encoding="utf-8")
+        docs = load_documents(self.folder)
         self.agent.tools = Tools(self.cases, docs, self.folder)
         self.assertEqual(6, len(self.agent.tools.schemas()))
         hit = self.call("search_documents", query="Шекли", limit=1)["hits"][0]

@@ -1,0 +1,21 @@
+{
+  "question_parts": [
+    "Стоимость набора «Утро» в кафе «Ветка»"
+  ],
+  "claim_checks": [
+    {
+      "claim": "Набор «Утро» в кафе «Ветка» стоит 320 рублей.",
+      "verdict": "supported",
+      "chunk_ids": [
+        1
+      ]
+    }
+  ],
+  "missing_in_chunks": [],
+  "irrelevant_chunk_ids": [],
+  "faithfulness": 5,
+  "answer_relevance": 5,
+  "context_relevance": 5,
+  "problem_stage": "none",
+  "reasoning": "Фрагмент 1 подтверждает указанную в ответе стоимость набора и относится к вопросу. Ответ полностью отвечает на вопрос, нужных сведений не недостаёт."
+}

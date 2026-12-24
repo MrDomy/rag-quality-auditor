@@ -3,6 +3,7 @@ import csv
 import json
 import time
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import httpx
 
@@ -59,16 +60,23 @@ def make_row(item, status, body, elapsed):
             row[name] = result[name]
     return row
 
-def load_done(path):
-    """Строки прошлого запуска с успешным ответом, по id."""
-    if not path.exists(): return {}
+def load_rows(path):
+    """Сохраняем и успешные ответы, и ещё не повторённые ошибки."""
+    if not path.exists():
+        return {}
     with open(path, encoding="utf-8-sig", newline="") as f:
-        return{r["id"]: r for r in csv.DictReader(f) if r["статус"] == "200"}
+        return {row["id"]: row for row in csv.DictReader(f)}
+
+
 def save(path, rows):
-    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+    with NamedTemporaryFile(
+        mode="w", dir=path.parent, encoding="utf-8-sig", newline="", delete_on_close=False
+    ) as f:
         writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(rows)
+        f.close()
+        Path(f.name).replace(path)
 
 def main():
     parser = argparse.ArgumentParser()
@@ -82,26 +90,25 @@ def main():
 
     out_path = Path("result") / f"{args.label}.csv"
     out_path.parent.mkdir(exist_ok=True)
-    done = load_done(out_path)
-    rows = []
+    rows = load_rows(out_path)
 
     with httpx.Client(timeout=CLIENT_TIMEOUT) as client:
         for i, item in enumerate(data, 1):
-            if item["id"] in done:
-                rows.append(done[item["id"]])
+            key = str(item["id"])
+            if str(rows.get(key, {}).get("статус")) == "200":
                 print(f"[{i}/{len(data)}] {item['id']}: уже есть, пропускаю")
                 continue
             status, body, elapsed = call_api(client, item["payload"])
             print(f"[{i}/{len(data)}] {item['id']}: {status}, {elapsed} с")
-            rows.append(make_row(item, status, body, elapsed))
-            save(out_path, rows)
+            rows[key] = make_row(item, status, body, elapsed)
+            save(out_path, rows.values())
 
             if status == 429:
                 print("Лимит провайдера исчерпан, останавливаюсь. Запустите позже с той же меткой.")
                 break
             time.sleep(PAUSE_SEC)
 
-    ok = sum(1 for r in rows if str(r["статус"]) == "200")
+    ok = sum(str(rows.get(str(item["id"]), {}).get("статус")) == "200" for item in data)
     print(f"Готово: {ok} из {len(data)} успешно, файл {out_path}")
 
 

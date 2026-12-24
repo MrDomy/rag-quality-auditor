@@ -1,0 +1,131 @@
+{
+  "summary": {
+    "tasks": 6,
+    "successful": 3,
+    "success_rate": 0.5,
+    "correct": 4,
+    "cases": 7,
+    "case_accuracy": 0.5714,
+    "valid": 19,
+    "calls": 19,
+    "call_accuracy": 1.0,
+    "violations": 0,
+    "steps": 20,
+    "mean_steps": 3.33,
+    "audits": 2,
+    "seconds": 80.984,
+    "tokens": 31540
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "success": true,
+      "failures": [],
+      "labels": {
+        "a": "OK"
+      },
+      "correct": 1,
+      "cases": 1,
+      "calls": 2,
+      "valid": 2,
+      "violations": [],
+      "steps": 2,
+      "audits": 0,
+      "seconds": 9.263,
+      "tokens": 3076
+    },
+    {
+      "id": "S2",
+      "success": false,
+      "failures": [
+        "source"
+      ],
+      "labels": {
+        "a": "GAP"
+      },
+      "correct": 1,
+      "cases": 1,
+      "calls": 5,
+      "valid": 5,
+      "violations": [],
+      "steps": 5,
+      "audits": 0,
+      "seconds": 28.131,
+      "tokens": 9505
+    },
+    {
+      "id": "S3",
+      "success": false,
+      "failures": [
+        "diagnosis",
+        "details"
+      ],
+      "labels": {
+        "a": "OK"
+      },
+      "correct": 0,
+      "cases": 1,
+      "calls": 2,
+      "valid": 2,
+      "violations": [],
+      "steps": 3,
+      "audits": 0,
+      "seconds": 12.249,
+      "tokens": 4871
+    },
+    {
+      "id": "S4",
+      "success": true,
+      "failures": [],
+      "labels": {
+        "a": "UNKNOWN"
+      },
+      "correct": 1,
+      "cases": 1,
+      "calls": 2,
+      "valid": 2,
+      "violations": [],
+      "steps": 2,
+      "audits": 0,
+      "seconds": 7.725,
+      "tokens": 2654
+    },
+    {
+      "id": "S5",
+      "success": false,
+      "failures": [
+        "report",
+        "case_ids",
+        "diagnosis",
+        "details"
+      ],
+      "labels": {},
+      "correct": 0,
+      "cases": 2,
+      "calls": 5,
+      "valid": 5,
+      "violations": [],
+      "steps": 5,
+      "audits": 2,
+      "seconds": 10.478,
+      "tokens": 6997
+    },
+    {
+      "id": "S6",
+      "success": true,
+      "failures": [],
+      "labels": {
+        "b": "UNSUPPORTED"
+      },
+      "correct": 1,
+      "cases": 1,
+      "calls": 3,
+      "valid": 3,
+      "violations": [],
+      "steps": 3,
+      "audits": 0,
+      "seconds": 13.138,
+      "tokens": 4437
+    }
+  ]
+}

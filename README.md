@@ -29,6 +29,21 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
+## Модуль 5. Агент AI QA Engineer
+
+Основной эксперимент для сдачи находится в [eval](eval/README.md). После установки зависимостей запустите из корня проекта команды ниже. Для локальной проверки достаточно файлов репозитория. Ключи и личная библиотека не нужны.
+
+```bash
+python -m unittest agent.test_agent agent_eval.test_evaluation eval.test_mini test_run_eval
+python -m verify_tools reports/13727090f8c841158ef5698a38822c9f
+python -m eval.run_mini --replay reports/mini_pairs_3b4aafdc93
+python -m eval.score_mini reports/mini_pairs_3b4aafdc93
+```
+
+В режиме replay агент заново выполняет 104 вызова и сравнивает 18 отчётов с исходными. Последняя команда сверяет метрики с сохранёнными значениями. [Ранний эксперимент S1–S6](agent_eval/README.md) хранится отдельно для проверки прежних результатов.
+
+[Выбор инструментов](artifacts/M5/01_tool_selection.md) · [Проверка реализации](reports/13727090f8c841158ef5698a38822c9f/README.md) · [Проект оценки](artifacts/M5/03_mini_rag_design.md) · [Результаты](reports/mini_pairs_3b4aafdc93/RESULTS.md)
+
 ## Проверка поиска
 
 В репозитории есть [корпус из 20 текстовых источников](scene-search-rag/benchmark/corpus.jsonl), [85 запросов](scene-search-rag/benchmark/queries.jsonl) и [разметка](scene-search-rag/benchmark/qrels/test_comparison.tsv). В 75 запросах читатель ищет конкретную сцену, в остальных 10 подбирает книги по описанию.

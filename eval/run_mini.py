@@ -1,4 +1,4 @@
-"""Запуск шести версий mini-RAG по три раза. Требует отдельного бюджета."""
+"""Воспроизведение записанных вызовов или платный запуск шести версий mini-RAG."""
 
 import argparse
 import json
@@ -39,18 +39,20 @@ from .mini_dataset import (
 REPEATS = 3
 STEPS = 6
 SEED = 42
-SERVICE = "api.aikeysforyou.com"
 
 
 def client(model_config, ledger, limit):
     # Счёт ведётся перед HTTP, включая запросы без ответа.
     sent = 0
+    endpoint = urlsplit(model_config["base_url"])
+    if not endpoint.hostname or endpoint.scheme not in {"http", "https"}:
+        raise ValueError("Проверьте LLM_BASE_URL")
 
     def on_request(request):
         nonlocal sent
         if sent >= limit:
             raise RuntimeError("Достигнут лимит запросов")
-        if request.url.host != SERVICE:
+        if request.url.host != endpoint.hostname:
             raise ValueError("Запрос выходит за разрешённый адрес")
         sent += 1
         with ledger.open("a", encoding="utf-8") as file:
@@ -60,6 +62,13 @@ def client(model_config, ledger, limit):
     return openai.OpenAI(**model_config, max_retries=0, timeout=150, http_client=transport)
 
 
+def investigation(scenario, folder, budget):
+    cases = {k: Case.model_validate(v) for k, v in scenario["cases"].items()}
+    engine = Investigation(Tools(cases, scenario["docs"], folder), ask=lambda _: False)
+    engine.max_steps = budget
+    return engine
+
+
 def paired_job(item, scenario, destination, model_config, budget, state):
     label, number = item
     folder = destination / label / str(number)
@@ -67,15 +76,7 @@ def paired_job(item, scenario, destination, model_config, budget, state):
     audit_log = []
     state.audits = audit_log
     events = []
-    engine = Investigation(
-        Tools(
-            {k: Case.model_validate(v) for k, v in scenario["cases"].items()},
-            scenario["docs"],
-            folder,
-        ),
-        ask=lambda _: False,
-    )
-    engine.max_steps = budget
+    engine = investigation(scenario, folder, budget)
     dispatch = engine.dispatch
 
     def call(name, raw):
@@ -169,16 +170,23 @@ def sources():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--live", action="store_true", required=True)
-    parser.parse_args()
-    load_dotenv(ROOT / ".env", override=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--live", action="store_true", help="Новый платный запуск")
+    mode.add_argument("--replay", type=Path, metavar="DIR", help="Каталог сохранённого запуска")
+    args = parser.parse_args()
+    if args.replay:
+        from .replay import reproduce
+
+        destination = ROOT / "reports" / f"replay_{uuid4().hex[:10]}"
+        print(destination)
+        print(reproduce(args.replay, destination, investigation))
+        return
+    load_dotenv(ROOT / ".env")
     config = {
         "base_url": os.environ["LLM_BASE_URL"],
         "api_key": os.environ["LLM_API_KEY"],
         "model": os.environ["LLM_MODEL"],
     }
-    if urlsplit(config["base_url"]).hostname != SERVICE:
-        raise ValueError("Провайдер не совпадает с разрешённым")
     logging.disable(logging.CRITICAL)
     destination = ROOT / "reports" / f"mini_pairs_{uuid4().hex[:10]}"
     destination.mkdir(parents=True)

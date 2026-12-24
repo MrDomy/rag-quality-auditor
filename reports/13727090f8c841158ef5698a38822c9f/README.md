@@ -50,7 +50,7 @@
 
 ~~~powershell
 python -B -m verify_tools reports/13727090f8c841158ef5698a38822c9f
-python -B -m unittest agent.test_agent agent_eval.test_evaluation
+python -B -m unittest agent.test_agent agent_eval.test_evaluation eval.test_mini test_run_eval
 ~~~
 
 [Сценарии и кэш](../../tool_checks.py) и [проверка журналов](../../verify_tools.py) используют входные данные М3 и М4. Команда `python -B -m tool_checks` запускает только локальный H1. Параметр `--live` дополнительно запускает пять сценариев через настроенного провайдера с лимитом 24 платных запроса. Каждый запуск создаёт новую папку в `reports/`.

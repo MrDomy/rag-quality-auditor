@@ -2,13 +2,12 @@
 
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 from agent.data import Case, Evaluation
 
 ROOT = Path(__file__).resolve().parents[1]
-LAB = ROOT.parent / "mini-rag-lab"
+LAB = Path(__file__).parent / "mini_rag_lab"
 ORIGINAL = LAB / "reports/trial"
 FAMILIES = {"pickup": "retrieval", "cafe": "generation", "museum": "knowledge_base"}
 TASK = (
@@ -38,12 +37,10 @@ def payload(case):
 
 
 def load_apps():
-    if str(LAB) not in sys.path:
-        sys.path.insert(0, str(LAB))
-    from cafe import app as cafe
-    from museum import app as museum
-    from pickup import app as pickup
-    from rag import retrieve
+    from .mini_rag_lab.cafe import app as cafe
+    from .mini_rag_lab.museum import app as museum
+    from .mini_rag_lab.pickup import app as pickup
+    from .mini_rag_lab.rag import retrieve
 
     return {"pickup": pickup, "cafe": cafe, "museum": museum}, retrieve
 
